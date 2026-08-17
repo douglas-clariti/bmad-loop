@@ -1501,6 +1501,7 @@ def test_e2e_completed(tmp_path, fake_opencode):
     )
     # the prompt went through the profile's template
     assert prompt_texts(rec) == ["Use the bmad-loop-sweep skill now: run it"]
+    assert "variant" not in read_jsonl(rec / "prompts.jsonl")[0]
     # authenticated transport end to end
     sessions = read_jsonl(rec / "sessions.jsonl")
     assert sessions and sessions[0]["auth"].startswith("Basic ")
@@ -1508,6 +1509,18 @@ def test_e2e_completed(tmp_path, fake_opencode):
     assert adapter._sessions == {}
     assert_server_gone(rec)
     assert (tmp_path / "run" / "logs" / "t-1.log").exists()
+
+
+def test_e2e_effort_maps_to_prompt_variant(tmp_path, fake_opencode):
+    launcher, rec = fake_opencode
+    adapter = make_adapter(tmp_path, binary=str(launcher))
+    spec = make_spec(tmp_path, rec, "completed", effort="max")
+
+    result = adapter.run(spec)
+
+    assert result.status == "completed"
+    assert read_jsonl(rec / "prompts.jsonl")[0]["variant"] == "max"
+    assert_server_gone(rec)
     # the server's own stdout is redirected to its own file, keeping the
     # readable transcript in <task>.log clean of server INFO noise
     server_log = (tmp_path / "run" / "logs" / "t-1.server.out").read_text()

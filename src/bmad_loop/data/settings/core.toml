@@ -213,6 +213,10 @@ key = "model"
 kind = "str"
 placeholder = "CLI default model"
 [[section.field]]
+key = "effort"
+kind = "str"
+placeholder = "provider default effort"
+[[section.field]]
 key = "extra_args"
 kind = "args"
 [[section.field]]
@@ -248,6 +252,10 @@ placeholder = "inherit from [adapter]"
 key = "model"
 kind = "str"
 placeholder = "inherit / client default"
+[[section.field]]
+key = "effort"
+kind = "str"
+placeholder = "inherit / provider default"
 [[section.field]]
 key = "extra_args"
 kind = "args"
