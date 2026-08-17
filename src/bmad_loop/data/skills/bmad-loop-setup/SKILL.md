@@ -68,7 +68,7 @@ Unless the user explicitly asked to skip it (e.g. `skills only` / `--no-tool`), 
    - **Fresh install** (no uv-managed `bmad-loop`):
 
      ```bash
-      uv tool install "bmad-loop[tui,opencode] @ git+https://github.com/douglas-clariti/bmad-loop.git"
+      uv tool install "bmad-loop[tui,opencode] @ git+https://github.com/douglas-clariti/bmad-loop.git@feat/opencode-effort-variant"
      ```
 
      Pin a release tag for reproducibility by appending `@v<X.Y.Z>` to the Git URL.
@@ -85,7 +85,7 @@ Unless the user explicitly asked to skip it (e.g. `skills only` / `--no-tool`), 
         The `--reinstall` is **required** for a Git source: a plain `uv tool upgrade` reuses the cached commit and won't pull new code. Then **offer to pin a release tag** for reproducibility — if the user wants a specific version, move to it with:
 
         ```bash
-         uv tool install --force "bmad-loop[tui,opencode] @ git+https://github.com/douglas-clariti/bmad-loop.git@v<X.Y.Z>"
+         uv tool install --force "bmad-loop[tui,opencode] @ git+https://github.com/douglas-clariti/bmad-loop.git@feat/opencode-effort-variant"
         ```
 
      3. Re-run `bmad-loop --version` and note the before → after for the confirmation step.
