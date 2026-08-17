@@ -331,6 +331,7 @@ class StageAdapterPolicy:
 
     name: str | None = None
     model: str | None = None
+    effort: str | None = None
     extra_args: tuple[str, ...] | None = None
     # None = inherit from [adapter] (which itself falls back to the CLI profile)
     usage_grace_s: float | None = None
@@ -347,12 +348,14 @@ class ResolvedAdapter:
     # limits.stop_without_result_nudges respectively
     usage_grace_s: float | None = None
     stop_without_result_nudges: int | None = None
+    effort: str | None = None
 
 
 @dataclass(frozen=True)
 class AdapterPolicy:
     name: str = "claude"  # CLI profile name; "claude-code-tmux" kept as legacy alias
     model: str = ""
+    effort: str | None = None
     # None = use the profile's default bypass flags; a list replaces them
     extra_args: tuple[str, ...] | None = None
     # kill the run's bmad-loop-<id> tmux session when it finishes (False keeps
@@ -375,6 +378,7 @@ class AdapterPolicy:
                 self.extra_args,
                 self.usage_grace_s,
                 self.stop_without_result_nudges,
+                self.effort,
             )
         name = stage.name if stage.name is not None else self.name
         # model and extra_args are client-specific: inherit from the base only
@@ -387,6 +391,7 @@ class AdapterPolicy:
         return ResolvedAdapter(
             name=name,
             model=(stage.model if stage.model is not None else (self.model if same_client else "")),
+            effort=(stage.effort if stage.effort is not None else (self.effort if same_client else None)),
             extra_args=(
                 stage.extra_args
                 if stage.extra_args is not None
@@ -422,6 +427,7 @@ def _stage_from_snapshot(raw: Any) -> StageAdapterPolicy:
     return StageAdapterPolicy(
         name=None if name is None else str(name),
         model=None if model is None else str(model),
+        effort=None if raw.get("effort") is None else str(raw["effort"]),
         extra_args=_snapshot_extra_args(raw.get("extra_args")),
         usage_grace_s=raw.get("usage_grace_s"),
         stop_without_result_nudges=raw.get("stop_without_result_nudges"),
@@ -456,6 +462,7 @@ def adapter_policy_from_snapshot(snapshot: dict[str, Any] | None) -> AdapterPoli
         return AdapterPolicy(
             name=name,
             model=str(adapter_d.get("model", AdapterPolicy.model)),
+            effort=None if adapter_d.get("effort") is None else str(adapter_d["effort"]),
             extra_args=_snapshot_extra_args(adapter_d.get("extra_args")),
             cleanup_session_on_finish=bool(
                 adapter_d.get("cleanup_session_on_finish", AdapterPolicy.cleanup_session_on_finish)
@@ -633,6 +640,7 @@ def _stage_adapter(adapter_d: dict[str, Any], key: str) -> StageAdapterPolicy:
     return StageAdapterPolicy(
         name=None if raw.get("name") is None else str(raw["name"]),
         model=None if raw.get("model") is None else str(raw["model"]),
+        effort=None if raw.get("effort") is None else str(raw["effort"]),
         extra_args=None if raw_extra is None else tuple(str(a) for a in raw_extra),
         usage_grace_s=_opt_grace(raw, f"adapter.{key}"),
         stop_without_result_nudges=_opt_nudges(raw, f"adapter.{key}"),
@@ -891,6 +899,7 @@ def loads(text: str, plugin_schemas: dict[str, Any] | None = None) -> Policy:
     adapter = AdapterPolicy(
         name=str(adapter_d.get("name", AdapterPolicy.name)),
         model=str(adapter_d.get("model", AdapterPolicy.model)),
+        effort=None if adapter_d.get("effort") is None else str(adapter_d["effort"]),
         extra_args=None if raw_extra is None else tuple(str(a) for a in raw_extra),
         cleanup_session_on_finish=bool(
             adapter_d.get("cleanup_session_on_finish", AdapterPolicy.cleanup_session_on_finish)

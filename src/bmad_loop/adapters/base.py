@@ -106,6 +106,7 @@ class SessionSpec:
     # resumed run is protected too — always an absolute path by the time it lands
     # here. Kept LAST alongside spec_snapshot so positional constructions stay valid.
     expected_spec: str | None = None
+    effort: str | None = None
 
 
 @dataclass(frozen=True)

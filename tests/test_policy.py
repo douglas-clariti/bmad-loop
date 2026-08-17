@@ -143,19 +143,37 @@ def test_stage_overrides_and_inheritance(tmp_path):
 [adapter]
 name = "claude"
 model = "opus"
+effort = "max"
 extra_args = ["--permission-mode", "plan"]
 [adapter.review]
 name = "codex"
 model = "gpt-5-codex"
+effort = "medium"
 """)
     pol = policy.load(p)
     dev = pol.adapter.resolved("dev")
-    assert dev == policy.ResolvedAdapter("claude", "opus", ("--permission-mode", "plan"))
+    assert dev == policy.ResolvedAdapter(
+        "claude", "opus", ("--permission-mode", "plan"), effort="max"
+    )
     review = pol.adapter.resolved("review")
     assert review.name == "codex"
     assert review.model == "gpt-5-codex"
+    assert review.effort == "medium"
     # client switch: claude-specific extra_args must not leak into codex
     assert review.extra_args is None
+
+
+def test_effort_inherits_for_same_client(tmp_path):
+    p = tmp_path / "policy.toml"
+    p.write_text("""
+[adapter]
+effort = "max"
+[adapter.review]
+effort = "medium"
+""")
+    pol = policy.load(p)
+    assert pol.adapter.resolved("dev").effort == "max"
+    assert pol.adapter.resolved("review").effort == "medium"
 
 
 def test_stage_client_switch_drops_base_model_and_extra_args(tmp_path):

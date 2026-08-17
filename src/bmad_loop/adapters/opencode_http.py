@@ -365,6 +365,7 @@ class _ServerSession:
     # message re-synthesizes idle on every probe (each fake "Stop" refills the
     # stall budget) and the session livelocks or burns its nudges.
     floor_ms: int = 0
+    effort: str | None = None
 
 
 class OpencodeHttpAdapter(_ResultFileMixin, EnvFaultMixin, CodingCLIAdapter):
@@ -554,6 +555,7 @@ class OpencodeHttpAdapter(_ResultFileMixin, EnvFaultMixin, CodingCLIAdapter):
                     log_fh=log_fh,
                     server_fh=server_fh,
                     event_fh=event_fh,
+                    effort=spec.effort,
                 )
                 if self._await_healthy(sess):
                     sess.client = self._make_client(sess)
@@ -676,9 +678,12 @@ class OpencodeHttpAdapter(_ResultFileMixin, EnvFaultMixin, CodingCLIAdapter):
         starts no new turn, and consuming the floor for it would discard
         still-valid completion evidence of the previous turn."""
         sent_ms = _now_ms()  # sampled before the POST: it precedes the new turn
+        payload: dict[str, Any] = {"parts": [{"type": "text", "text": text}]}
+        if sess.effort is not None:
+            payload["variant"] = sess.effort
         resp = sess.client.post(
             f"/session/{sess.session_id}/prompt_async",
-            json={"parts": [{"type": "text", "text": text}]},
+            json=payload,
         )
         if resp.status_code != 204:
             raise OpencodeServerError(f"prompt_async failed: {resp.status_code} {resp.text[:200]}")

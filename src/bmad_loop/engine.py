@@ -4347,6 +4347,7 @@ class Engine:
                 )
                 else None
             ),
+            effort=cfg.effort,
         )
         self.journal.set_active_log(task_id)
         self.journal.append(
